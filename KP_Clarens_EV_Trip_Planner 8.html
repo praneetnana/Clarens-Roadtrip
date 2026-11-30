@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K&amp;P Clarens EV Trip Planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b7a75'/%3E%3Ctext x='32' y='41' font-family='Arial' font-weight='700' font-size='24' text-anchor='middle' fill='white'%3EK%26P%3C/text%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="K&amp;P Clarens">
+<style>
+:root{
+  --bg:#f2f5f6; --card:#ffffff; --ink:#14232b; --muted:#62747d; --line:#e1e8eb;
+  --accent:#0b7a75; --accent2:#0e9f98; --accentSoft:#e3f4f3;
+  --ok:#1b9a54; --okSoft:#e4f6ec; --warn:#d98a00; --warnSoft:#fff3d9; --bad:#d03a3a; --badSoft:#fde7e7;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{transition:background .3s,color .3s;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.4}
+header{background:var(--hdr);color:#fff;padding:18px 20px 70px;position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:3;max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:22px;font-weight:700}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:40px;padding:0 10px;border-radius:11px;background:#fff;color:#0a5c63;font-weight:800;font-size:18px;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+body[data-theme="night"] .logo{background:#2fc4bb;color:#04141c}
+body[data-theme="festive"] .logo{color:#b3261e}
+body[data-theme="sunset"] .logo{color:#7a2a73}
+@media (max-width:420px){.logo{min-width:46px;height:36px;font-size:16px}header h1{font-size:19px}}
+header p{margin:2px 0 0;opacity:.9;font-size:13px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer}
+.hbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);padding:8px 12px;border-radius:10px;font-size:13px}
+.hbtn:hover{background:rgba(255,255,255,.28)}
+.presets{max-width:1280px;margin:14px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.presets .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:999px;font-size:13px}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mtabs{display:none;max-width:1280px;margin:12px auto 0;padding:0 16px;gap:8px}
+.mtabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.mtabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.layout{max-width:1280px;margin:14px auto 40px;padding:0 16px;display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+#settings{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding-right:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary:after{content:"+";font-size:20px;color:var(--muted);font-weight:400}
+details.card[open]>summary:after{content:"–"}
+details.card .body{padding:2px 16px 14px}
+.sub{font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:14px 0 4px}
+.field{margin:10px 0}
+.field .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.field label{font-size:13.5px;font-weight:600}
+.field .hint{font-size:12px;color:var(--muted);margin-top:2px}
+.field input[type=number],.field input[type=time],.field input[type=date],.field select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);max-width:150px}
+.field input[type=number]{width:92px;text-align:right}
+.field .num{display:flex;align-items:center;gap:6px}
+.field .unit{font-size:12.5px;color:var(--muted);min-width:28px}
+.field input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.field input:disabled{opacity:.45}
+.check{display:flex;align-items:center;gap:10px;margin:10px 0}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.check label{font-weight:600;font-size:13.5px}
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rtabs button{padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;color:var(--ink)}
+.rtabs button.on{background:var(--ink);color:var(--onInk);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{font-size:19px}
+.kpi span{font-size:12px;color:var(--muted)}
+.pad{padding:14px 16px}
+.h2{font-size:16px;font-weight:700;margin:0 0 8px}
+.alert{border-radius:12px;padding:10px 13px;margin-bottom:8px;font-size:13.5px;border:1px solid}
+.alert.ok{background:var(--okSoft);border-color:var(--okLine)}
+.alert.warn{background:var(--warnSoft);border-color:var(--warnLine)}
+.alert.bad{background:var(--badSoft);border-color:var(--badLine)}
+.alert.info{background:var(--accentSoft);border-color:var(--accentLine)}
+.alert button{margin-left:8px;border:1px solid currentColor;background:var(--card);border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.cmp .box.pick{border-color:var(--accent);background:var(--accentSoft)}
+.cmp small{color:var(--muted)}
+.cmp b{font-size:18px}
+.tl{position:relative;margin:6px 0 0 4px}
+.tl-conn{margin:0 0 0 76px;padding:6px 0 6px 18px;border-left:3px solid var(--rail);font-size:12.5px;color:var(--muted)}
+.tl-item{display:grid;grid-template-columns:62px 14px 1fr;gap:0 10px;align-items:start}
+.tl-time{font-weight:700;font-size:15px;text-align:right;padding-top:1px}
+.tl-dot{width:14px;height:14px;border-radius:50%;background:var(--accent);margin-top:4px;position:relative;z-index:1;box-shadow:0 0 0 3px var(--card)}
+.tl-item.toll .tl-dot{background:var(--muted);width:10px;height:10px;margin:6px 2px 0}
+.tl-item.ok .tl-dot{background:var(--ok)}
+.tl-item.warn .tl-dot{background:var(--warn)}
+.tl-item.bad .tl-dot{background:var(--bad)}
+.tl-body{padding-bottom:2px}
+.tl-title{font-weight:700}
+.tl-item.toll .tl-title{font-weight:600;color:var(--muted);font-size:14px}
+.tl-sub{font-size:13px;color:var(--muted)}
+.socrow{display:flex;align-items:center;gap:8px;margin:5px 0 3px;max-width:340px}
+.bar{flex:1;height:9px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;background:var(--ok)}
+.bar.warn span{background:var(--warn)}
+.bar.bad span{background:var(--bad)}
+.socrow b{min-width:42px}
+.chg{background:var(--accentSoft);border:1px solid var(--accentLine);border-radius:10px;padding:8px 11px;margin:7px 0 4px;font-size:13.5px}
+.chg b{color:var(--accentInk)}
+.skip{background:var(--soft2);border:1px dashed var(--rail);border-radius:10px;padding:7px 11px;margin:7px 0 4px;font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:none}
+.chart{max-width:100%;height:auto;display:block;margin:0 auto}
+.cl{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.cl input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent)}
+.cl.done span{color:var(--muted);text-decoration:line-through}
+.note{font-size:12.5px;color:var(--muted)}
+footer{max-width:1280px;margin:0 auto 30px;padding:0 16px;font-size:12px;color:var(--muted)}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  #settings{position:static;max-height:none;overflow:visible;padding:0}
+  .mtabs{display:flex}
+  body[data-m="plan"] #settings{display:none}
+  body[data-m="settings"] #results{display:none}
+  .cmp{grid-template-columns:1fr}
+}
+@media print{
+  .scene,.themes,header .hbtns,.presets,.mtabs,#settings,.rtabs,.alert button{display:none!important}
+  .layout{display:block}
+  body{background:#fff}
+  .card{break-inside:avoid}
+  #results .pane{display:block!important}
+}
+
+:root{--soft:#fafcfc;--soft2:#f3f6f7;--track:#e6ecee;--rail:#cfe0e3;--accentLine:#bfe3e0;--accentInk:#06504d;--onInk:#fff;
+--okLine:#bfe6cf;--warnLine:#f2d89b;--badLine:#f3b9b9;
+--hdr:linear-gradient(135deg,#0b7a75,#0a5c63);--sBack:#1a8f89;--sFront:#08474d;--sun:#ffe9a8;--car:#ffffff;--road:#1b2a30;color-scheme:light}
+body[data-theme="night"]{--bg:#0d1419;--card:#16212a;--ink:#e8f0f3;--muted:#93a7b0;--line:#25353f;--accent:#2fc4bb;--accent2:#2fc4bb;--accentSoft:#12302f;
+--ok:#3ccf7a;--okSoft:#11301f;--warn:#f0a92b;--warnSoft:#352a10;--bad:#ff6b6b;--badSoft:#3a1717;
+--soft:#111a20;--soft2:#121c23;--track:#2a3a43;--rail:#35505b;--accentLine:#1f5653;--accentInk:#8ff0e8;--onInk:#0d1419;
+--okLine:#1f5a39;--warnLine:#6b5217;--badLine:#773030;
+--hdr:linear-gradient(135deg,#0a1626,#12344d);--sBack:#173f58;--sFront:#0a2132;--sun:#f4f1d8;--car:#2fc4bb;--road:#04080b;color-scheme:dark}
+body[data-theme="festive"]{--bg:#fbf4ec;--card:#ffffff;--ink:#2b1a1a;--muted:#7a6460;--line:#eadccf;--accent:#17663a;--accent2:#1f7a3d;--accentSoft:#e6f3ea;
+--ok:#1f7a3d;--okSoft:#e5f4ea;--warn:#c77700;--warnSoft:#fff1d6;--bad:#c62828;--badSoft:#fde7e5;
+--soft:#fffaf5;--soft2:#f8efe4;--track:#eadccf;--rail:#e0cdb9;--accentLine:#b9dcc5;--accentInk:#0f4727;--onInk:#fff;
+--okLine:#b9dfc6;--warnLine:#f2d89b;--badLine:#f3b9b9;
+--hdr:linear-gradient(135deg,#b3261e,#6e100b);--sBack:#c9453b;--sFront:#5d0d09;--sun:#ffd966;--car:#ffffff;--road:#1f0c0a}
+body[data-theme="sunset"]{--bg:#f7f1ee;--card:#ffffff;--ink:#2a1f2d;--muted:#76677a;--line:#eadfe0;--accent:#c2410c;--accent2:#d9531e;--accentSoft:#fdeee3;
+--ok:#1b9a54;--okSoft:#e4f6ec;--warn:#d98a00;--warnSoft:#fff3d9;--bad:#d03a3a;--badSoft:#fde7e7;
+--soft:#fcf8f6;--soft2:#f4ecea;--track:#eadfe0;--rail:#e3d3d6;--accentLine:#f6cdb2;--accentInk:#7a2606;--onInk:#fff;
+--okLine:#bfe6cf;--warnLine:#f2d89b;--badLine:#f3b9b9;
+--hdr:linear-gradient(180deg,#5b2a86 0%,#a8326b 55%,#f2994a 100%);--sBack:#b8446f;--sFront:#3f1a52;--sun:#ffd27a;--car:#ffffff;--road:#1d0f24}
+.themes{max-width:1280px;margin:12px auto 0;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.themes .lbl{font-size:13px;color:var(--muted);margin-right:4px}
+.tchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:13px}
+.tchip i{width:20px;height:20px;border-radius:50%;display:block;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.tchip.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentSoft)}
+.scene{position:absolute;left:0;right:0;bottom:0;height:78px;pointer-events:none;z-index:1}
+.scene svg.mt{position:absolute;left:0;bottom:10px;width:100%;height:68px}
+.scene .road{position:absolute;left:0;right:0;bottom:0;height:10px;background:var(--road)}
+.scene .road:after{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.75) 0 22px,transparent 22px 44px)}
+.scene .sun{position:absolute;right:30%;top:-52px;width:46px;height:46px;border-radius:50%;background:var(--sun);box-shadow:0 0 28px 6px var(--sun);opacity:.9}
+.scene .car{position:absolute;bottom:1px;left:0;width:52px;height:24px;color:var(--car);animation:drive 22s linear infinite;z-index:2}
+@keyframes drive{from{transform:translateX(-70px)}to{transform:translateX(calc(100vw + 20px))}}
+.flakes{position:absolute;inset:0;pointer-events:none;z-index:2;display:none}
+.flakes span{position:absolute;top:-10px;width:5px;height:5px;border-radius:50%;background:#fff;opacity:.85;animation:fall 7s linear infinite}
+@keyframes fall{to{transform:translateY(190px) translateX(14px)}}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+body[data-theme="festive"] .flakes{display:block}
+body[data-theme="night"] .flakes{display:block}
+body[data-theme="night"] .flakes span{top:var(--y);animation:tw 3s ease-in-out infinite;width:3px;height:3px}
+@media (prefers-reduced-motion:reduce){.scene .car,.flakes span{animation:none}.scene .car{left:70%}}
+@media (max-width:900px){.scene .sun{right:7%}header{padding-bottom:64px}.tchip{padding:6px 10px 6px 6px}}
+
+.livebar{display:none}
+@media (max-width:900px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  header{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  .themes,.presets{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+  .themes::-webkit-scrollbar,.presets::-webkit-scrollbar{display:none}
+  .themes>*,.presets>*{flex:0 0 auto;white-space:nowrap}
+  .mtabs{position:sticky;top:0;z-index:20;margin:0 auto;padding:10px 16px;background:var(--bg)}
+  .mtabs button{min-height:44px;font-size:16px}
+  .rtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .rtabs::-webkit-scrollbar{display:none}
+  .rtabs button{flex:1 0 auto;min-height:44px;font-size:15px;padding:9px 12px}
+  .chip,.tchip{min-height:40px}
+  .hbtn{min-height:40px}
+  .field input[type=number],.field input[type=time],.field input[type=date],.field select{font-size:16px;min-height:42px;max-width:170px}
+  .field input[type=number]{width:96px}
+  .field input[type=range]{height:34px;margin-top:2px}
+  .check{min-height:44px}
+  .check input,.cl input{width:26px;height:26px}
+  .cl{padding:12px 0}
+  details.card>summary{min-height:50px;font-size:16px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpis .kpi:last-child:nth-child(odd){grid-column:1 / -1}
+  table{font-size:12.5px}
+  th,td{padding:6px 4px}
+  .tl-item{grid-template-columns:50px 14px 1fr}
+  .tl-conn{margin-left:64px}
+  .alert button{min-height:36px;padding:4px 12px}
+  .livebar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:10px;justify-content:space-between;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.12)}
+  body[data-m="plan"] .livebar{display:none}
+  .livebar .lt{font-size:13px;line-height:1.3}
+  .livebar .lt b{font-size:15px}
+  .livebar button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 18px;min-height:44px;font-weight:700;font-size:15px;flex:0 0 auto}
+  body[data-m="settings"] footer{padding-bottom:84px}
+}
+
+.field input[type=text]{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);width:100%;max-width:230px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:8px 14px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--accent);color:#fff}
+.mapbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.mapstage{position:relative;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft2);touch-action:pan-y}
+.mapstage .tiles{position:absolute;inset:0}
+.mapstage .tiles img{position:absolute;display:block;max-width:none}
+.mapstage svg{position:absolute;left:0;top:0}
+.mapstage .attr{position:absolute;right:4px;bottom:3px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:1px 5px;border-radius:5px;display:none}
+.mapstage.hastiles .attr{display:block}
+.mapstage.hastiles .gr,.mapstage.hastiles .town{display:none}
+.mlbl{font-size:12px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.mlbl.sub{font-weight:500;fill:var(--muted)}
+.town{font-size:11px;fill:var(--muted);paint-order:stroke;stroke:var(--soft2);stroke-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+.legend .grad{display:inline-block;width:90px;height:8px;border-radius:99px;background:linear-gradient(90deg,hsl(0,75%,45%),hsl(60,75%,45%),hsl(120,75%,40%));vertical-align:middle;margin:0 6px}
+.stoplist{list-style:none;margin:0;padding:0}
+.stoplist li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stoplist li:last-child{border-bottom:0}
+.sn{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sn.toll{border-radius:7px;background:var(--muted)}
+.sn.end{background:var(--ink);color:var(--onInk)}
+.stoplist b{font-weight:700}
+.stoplist .m{font-size:13px;color:var(--muted)}
+.stoplist a{color:var(--accent);font-weight:600;font-size:13px;text-decoration:none;margin-right:12px}
+.stoplist a:hover{text-decoration:underline}
+.bigbtn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:11px;font-size:14px;margin:4px 8px 4px 0}
+.bigbtn.alt{background:var(--card);color:var(--accent);border:1px solid var(--accent)}
+@media (max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.layout{grid-template-columns:minmax(0,1fr)}.bigbtn{min-height:44px;display:inline-flex;align-items:center}.seg button{min-height:42px}}
+@media print{.mapstage{break-inside:avoid}}
+
+/* ---------- new settings panel ---------- */
+.sx-intro{font-size:13px;color:var(--muted);margin:2px 2px 10px}
+.sx-div{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+.sx-g{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.sx-g.open{border-color:var(--accent);box-shadow:0 0 0 2px var(--accentSoft)}
+.sx-h{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.sx-n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--accentSoft);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.sx-g.open .sx-n{background:var(--accent);color:#fff}
+.sx-t{flex:1;min-width:0}
+.sx-t b{display:block;font-size:15px}
+.sx-t small{display:block;color:var(--muted);font-size:12.5px;line-height:1.3;margin-top:1px}
+.sx-g.open .sx-t small{display:none}
+.sx-c{color:var(--muted);transition:transform .2s;font-size:14px}
+.sx-g.open .sx-c{transform:rotate(180deg)}
+.sx-b{display:none;padding:2px 14px 12px;border-top:1px solid var(--line)}
+.sx-g.open .sx-b{display:block}
+.sx-f{margin:14px 0}
+.sx-l{font-weight:700;font-size:13.5px}
+.sx-hint{font-size:12px;color:var(--muted);margin:2px 0 6px;line-height:1.35}
+.sx-f>.sx-l+.sx-seg,.sx-f>.sx-l+.sx-step,.sx-f>.sx-l+.sx-pair,.sx-f>.sx-l+.sx-dt,.sx-f>.sx-l+.sx-text{margin-top:6px}
+.sx-step{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--soft);width:100%;max-width:210px}
+.sx-step button{flex:0 0 42px;border:0;background:var(--accentSoft);color:var(--accent);font-size:20px;font-weight:700;cursor:pointer;line-height:1}
+.sx-step button:active{background:var(--accentLine)}
+.sx-step.sm button{flex-basis:28px;font-size:17px}
+.sx-step .mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 2px}
+.sx-step input{width:100%;min-width:0;border:0;background:transparent;text-align:center;font:inherit;font-weight:700;font-size:15.5px;color:var(--ink);padding:9px 0;-moz-appearance:textfield;appearance:textfield}
+.sx-step input::-webkit-outer-spin-button,.sx-step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.sx-step input:focus{outline:none}
+.sx-step:focus-within{border-color:var(--accent)}
+.sx-step .u{font-size:12px;color:var(--muted);white-space:nowrap}
+.sx-step.sm .u{display:none}
+.sx-pair{display:grid;gap:10px}
+.sx-pair.c2{grid-template-columns:1fr 1fr}
+.sx-pair.c3{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.sx-pair .sx-step{max-width:none}
+.sx-sub{font-size:12px;color:var(--muted);margin-bottom:3px}
+.sx-seg{display:flex;flex-wrap:wrap;gap:6px}
+.sx-seg button{flex:1 1 auto;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}
+.sx-seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sx-dt{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.sx-dt input,.sx-text input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);width:100%;min-width:0}
+.sx-live{background:var(--accentSoft);border:1px solid var(--accentLine);border-radius:10px;padding:8px 11px;font-size:13px}
+.sx-reset{margin-top:6px;background:transparent;border:0;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:6px 0}
+@media (max-width:900px){
+  .sx-h{min-height:56px}
+  .sx-step button{flex-basis:46px;min-height:44px}
+  .sx-step.sm button{flex-basis:30px}
+  .sx-step input{font-size:16px}
+  .sx-seg button{min-height:44px;font-size:14px}
+  .sx-dt input,.sx-text input{font-size:16px;min-height:44px}
+  .sx-reset{min-height:40px}
+}
+body[data-theme="night"] .sx-seg button.on,body[data-theme="night"] .chip.on,body[data-theme="night"] .sx-g.open .sx-n,body[data-theme="night"] .mtabs button.on,body[data-theme="night"] .seg button.on,body[data-theme="night"] .bigbtn:not(.alt),body[data-theme="night"] .livebar button{color:#04141c}
+</style>
+</head>
+<body data-m="plan" data-theme="sunset">
+<header>
+  <div class="flakes" id="flakes"></div>
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <svg class="mt" viewBox="0 0 1200 68" preserveAspectRatio="none"><path d="M0 68 L0 40 L90 18 L170 42 L270 10 L380 46 L470 26 L560 50 L680 8 L790 44 L880 24 L990 48 L1090 16 L1200 40 L1200 68 Z" fill="var(--sBack)"/><path d="M0 68 L0 52 L120 34 L240 54 L360 30 L470 56 L600 38 L720 58 L850 32 L980 56 L1100 36 L1200 54 L1200 68 Z" fill="var(--sFront)"/></svg>
+    <div class="road"></div>
+    <svg class="car" viewBox="0 0 52 24"><path fill="currentColor" d="M3 17 C3 12 5 11 9 10 L15 4 C16 3 18 2.5 20 2.5 L33 2.5 C36 2.5 37.5 3.5 39 6 L42 10 C46 10.5 49 12 49 17 L49 19 L3 19 Z"/><path fill="rgba(0,0,0,.35)" d="M17 5 L21 5 L21 10 L12 10 Z M24 5 L33 5 C34.5 5 35.3 5.6 36 7 L38 10 L24 10 Z"/><circle cx="13" cy="19" r="4.2" fill="#111"/><circle cx="13" cy="19" r="1.6" fill="#bbb"/><circle cx="39" cy="19" r="4.2" fill="#111"/><circle cx="39" cy="19" r="1.6" fill="#bbb"/></svg>
+  </div>
+  <div class="wrap">
+    <div>
+      <div class="brand"><span class="logo">K&amp;P</span><h1>Clarens EV Trip Planner</h1></div>
+      <p>BYD Dolphin Surf Dynamic, 38.8 kWh. Home, N3, Harrismith, R712, Clarens and back.</p>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="btnCopy">Copy plan</button>
+      <button class="hbtn" id="btnPrint">Print</button>
+      <button class="hbtn" id="btnReset">Reset all</button>
+    </div>
+  </div>
+</header>
+
+<div class="themes" id="themes"><span class="lbl">Theme</span></div>
+<div class="presets" id="presets"><span class="lbl">Quick scenarios</span></div>
+<div class="mtabs"><button id="mtPlan" class="on">Plan</button><button id="mtSet">Settings</button></div>
+
+<div class="layout">
+  <aside id="settings"></aside>
+  <main id="results">
+    <div class="rtabs" id="rtabs"></div>
+    <div id="pane"></div>
+  </main>
+</div>
+<div class="livebar" id="livebar"><div class="lt" id="liveTxt"></div><button id="liveBtn">See plan</button></div>
+<footer>
+  K&amp;P Clarens EV Trip Planner. These are estimates from a physics model calibrated to published highway tests of this car, not guarantees. Always check charger status in the CHARGE and GridCars apps before you leave, and keep your own buffer. Tariffs and tolls are editable in Settings.
+</footer>
+
+<script>
+/* ===================== CONFIG ===================== */
+const DEF = {
+  outDate:'2026-12-27', outTime:'05:00', startSocOut:100,
+  retDate:'2027-01-01', retTime:'07:00', startSocRet:100,
+  n3Out:105, backOut:80, n3Ret:105, backRet:80,
+  tempLow:13, tempHigh:25, rain:0, windOut:0, windRet:0, climate:'normal',
+  batt:38.8, health:100, dcMax:40, kerb:1290, people:2, luggage:60, extra:0, reserve:15,
+  leeOutAuto:false, leeOutTarget:100, leeRetAuto:false, leeRetTarget:100, leeTariff:9.15, leeMax:350,
+  bvOutUse:false, bvOutTarget:70, bvRetUse:false, bvRetTarget:90, bvTariff:7.35, bvMax:60,
+  plugMin:5, hotelTarget:100, hotelTariff:5.86,
+  tollDeHoek:67, tollWilge:94, tollOther:0, tollStopMin:2, delayOut:20, delayRet:20,
+  homeAddr:'Bellcanto Estate, Noordhang, Johannesburg', tollKmDeHoek:104, tollKmWilge:150,
+  kmA:216, kmB:87, kmC:97, gA:0, gB:0.1, gC:0.2, altA:1600, altB:1650, altC:1800,
+  check:[]
+};
+
+/* ===================== SETTINGS LAYOUT ===================== */
+const CH=(k)=>({get:()=>S[k],set:v=>{S[k]=v}});
+function provider(){ if(Math.abs(S.leeTariff-9.15)<.001&&+S.leeMax===350) return 'charge'; if(Math.abs(S.leeTariff-7)<.001&&+S.leeMax===100) return 'sasol'; return 'custom'; }
+const provName=()=>({charge:'CHARGE Leeukop',sasol:'Sasol Thanda Tau',custom:'Exit 107 charger'}[provider()]);
+const shortDate=iso=>{ try{ return new Date(iso+'T12:00:00').toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short'}); }catch(e){ return iso; } };
+const tgtTxt=(auto,t)=>auto?'auto':'to '+Math.round(t)+'%';
+const bvSeg=(use,tg,label,hint)=>({type:'seg',label,hint,
+  opts:[['skip','Skip'],[60,'60%'],[70,'70%'],[80,'80%'],[90,'90%']],
+  get:()=>S[use]?S[tg]:'skip',
+  set:v=>{ if(v==='skip') S[use]=false; else { S[use]=true; S[tg]=v; } },
+  keys:[use,tg]});
+const leeSeg=(auto,tg,label,hint)=>({type:'seg',label,hint,
+  opts:[['auto','Auto'],[80,'80%'],[90,'90%'],[100,'100%']],
+  get:()=>S[auto]?'auto':S[tg],
+  set:v=>{ if(v==='auto') S[auto]=true; else { S[auto]=false; S[tg]=v; } },
+  keys:[auto,tg]});
+
+const GROUPS = [
+ {id:'when',title:'When are you going?',num:'1',open:true,
+  summary:()=>'Leave '+shortDate(S.outDate)+' at '+S.outTime+', back '+shortDate(S.retDate)+' at '+S.retTime,
+  items:[
+   {type:'dt',label:'Leave home',kd:'outDate',kt:'outTime'},
+   {type:'dt',label:'Leave Clarens',kd:'retDate',kt:'retTime'},
+   {type:'pair',label:'Battery when you set off',hint:'Charge to 100% the night before. The hotel can fill you up overnight.',
+     cols:[{k:'startSocOut',sub:'Going',min:40,max:100,step:5,unit:'%'},{k:'startSocRet',sub:'Return',min:40,max:100,step:5,unit:'%'}]}
+  ]},
+ {id:'speed',title:'How fast will you drive?',num:'2',
+  summary:()=>'N3 at '+S.n3Out+' going, '+S.n3Ret+' back (km/h)',
+  items:[
+   {type:'seg',label:'N3 speed, quick pick (both ways)',hint:'Speed is the biggest lever you have. 105 is the plan.',
+     opts:[[95,'95 eco'],[105,'105'],[110,'110'],[120,'120']],
+     get:()=>(S.n3Out===S.n3Ret?S.n3Out:null), set:v=>{ S.n3Out=v; S.n3Ret=v; }, keys:['n3Out','n3Ret']},
+   {type:'pair',label:'N3 speed, exact',cols:[{k:'n3Out',sub:'Going',min:80,max:130,step:5,unit:'km/h'},{k:'n3Ret',sub:'Return',min:80,max:130,step:5,unit:'km/h'}]},
+   {type:'live',id:'speedLive'},
+   {type:'pair',label:'Other roads (N5, R74, R712)',hint:'Slower roads near Harrismith and through Golden Gate.',
+     cols:[{k:'backOut',sub:'Going',min:50,max:100,step:5,unit:'km/h'},{k:'backRet',sub:'Return',min:50,max:100,step:5,unit:'km/h'}]}
+  ]},
+ {id:'charge',title:'Where will you charge?',num:'3',
+  summary:()=>provName()+' '+tgtTxt(S.leeOutAuto,S.leeOutTarget)+'. Bergview '+(S.bvOutUse?'to '+S.bvOutTarget+'%':'skipped'),
+  items:[
+   {type:'seg',label:'Exit 107 charger',hint:'CHARGE is R9.15 and Sasol is R7.00 per kWh. Your car charges at about 40 kW, so a bigger charger will not be faster.',
+     opts:[['charge','CHARGE Leeukop'],['sasol','Sasol Thanda Tau']],
+     get:()=>provider(), set:v=>{ if(v==='sasol'){ S.leeTariff=7.00; S.leeMax=100; } else { S.leeTariff=9.15; S.leeMax=350; } }, keys:['leeTariff','leeMax']},
+   leeSeg('leeOutAuto','leeOutTarget','Charge there to (going)','Auto charges only what you need, plus your buffer.'),
+   leeSeg('leeRetAuto','leeRetTarget','Charge there to (coming home)'),
+   bvSeg('bvOutUse','bvOutTarget','Bergview top up (going)','Only if the plug is free. Skip if it is busy.'),
+   bvSeg('bvRetUse','bvRetTarget','Bergview top up (coming home)'),
+   {type:'seg',label:'Hotel overnight charge to',opts:[[80,'80%'],[90,'90%'],[100,'100%']],...CH('hotelTarget'),keys:['hotelTarget']}
+  ]},
+ {id:'weather',title:'What is the weather?',num:'4',
+  summary:()=>(['Dry','Light rain','Heavy rain'][+S.rain]||'Dry')+', '+S.tempLow+'° to '+S.tempHigh+'°C',
+  items:[
+   {type:'seg',label:'Rain',opts:[[0,'Dry'],[1,'Light rain'],[2,'Heavy rain']],...CH('rain'),keys:['rain']},
+   {type:'pair',label:'Temperature',hint:'Clarens in December: about 13° at night and 25° by day.',
+     cols:[{k:'tempLow',sub:'Morning low',min:-5,max:40,step:1,unit:'°C'},{k:'tempHigh',sub:'Afternoon high',min:5,max:45,step:1,unit:'°C'}]},
+   {type:'pair',label:'Headwind',hint:'In km/h. Use a minus number for a tailwind.',
+     cols:[{k:'windOut',sub:'Going',min:-30,max:40,step:5,unit:'km/h'},{k:'windRet',sub:'Return',min:-30,max:40,step:5,unit:'km/h'}]},
+   {type:'seg',label:'Aircon or heater',opts:[['off','Off'],['normal','Normal'],['heavy','Heavy']],...CH('climate'),keys:['climate']}
+  ]},
+ {id:'load',title:'Who and what is in the car?',num:'5',
+  summary:()=>S.people+' '+(S.people==1?'person':'people')+', '+S.luggage+' kg luggage, '+S.reserve+'% buffer',
+  items:[
+   {type:'pair',label:'Passengers and luggage',hint:'Each person counts as 75 kg.',
+     cols:[{k:'people',sub:'People',min:1,max:5,step:1,unit:''},{k:'luggage',sub:'Luggage',min:0,max:400,step:10,unit:'kg'}]},
+   {type:'step',k:'reserve',label:'Battery I want left on arrival',hint:'Used for the warnings and the recommended speed.',min:0,max:30,step:5,unit:'%'},
+   {type:'step',k:'extra',label:'Extra safety margin on energy use',hint:'Adds this much to every kWh figure. Try 5 to 10 to be careful.',min:0,max:25,step:5,unit:'%'}
+  ]},
+ {id:'money',title:'Prices, tolls and delays',num:'\u2699',adv:true,
+  summary:()=>'Tolls '+R((S.tollDeHoek||0)+(S.tollWilge||0)+(S.tollOther||0))+' each way',
+  items:[
+   {type:'pair',label:'Charging prices (R per kWh)',hint:'GridCars raised prices about 15% in Dec 2025, so confirm in the app.',
+     cols:[{k:'leeTariff',sub:'Exit 107',min:0,max:30,step:0.25,unit:'R'},{k:'bvTariff',sub:'Bergview',min:0,max:30,step:0.25,unit:'R'}]},
+   {type:'step',k:'hotelTariff',label:'Hotel charging price (R per kWh)',min:0,max:30,step:0.25,unit:'R'},
+   {type:'pair',label:'Toll plazas (each way)',cols:[{k:'tollDeHoek',sub:'De Hoek',min:0,max:300,step:1,unit:'R'},{k:'tollWilge',sub:'Wilge',min:0,max:300,step:1,unit:'R'}]},
+   {type:'step',k:'tollOther',label:'Other tolls on your route (each way)',hint:'Your Maps app showed about R277 one way.',min:0,max:500,step:1,unit:'R'},
+   {type:'btn',btn:'matchMaps',label:'Match my Maps app (R277 one way)'},
+   {type:'pair',label:'N3 roadworks delay',hint:'Lane restrictions near Heidelberg and Warden. 1 January traffic can add more.',
+     cols:[{k:'delayOut',sub:'Going',min:0,max:120,step:5,unit:'min'},{k:'delayRet',sub:'Return',min:0,max:120,step:5,unit:'min'}]},
+   {type:'pair',label:'Time lost per toll, and to plug in',cols:[{k:'tollStopMin',sub:'Per toll',min:0,max:15,step:1,unit:'min'},{k:'plugMin',sub:'Per charge',min:0,max:30,step:1,unit:'min'}]}
+  ]},
+ {id:'car',title:'Car and route details',num:'\u2699',adv:true,
+  summary:()=>S.batt+' kWh battery, '+S.kerb+' kg car',
+  items:[
+   {type:'pair',label:'Battery',cols:[{k:'batt',sub:'Size',min:20,max:60,step:0.1,unit:'kWh'},{k:'health',sub:'Health',min:80,max:100,step:1,unit:'%'}]},
+   {type:'pair',label:'Charging and weight',cols:[{k:'dcMax',sub:'Max DC power',min:20,max:100,step:5,unit:'kW'},{k:'kerb',sub:'Empty car',min:1000,max:1800,step:10,unit:'kg'}]},
+   {type:'pair',label:'Charger power at the stops',cols:[{k:'leeMax',sub:'Exit 107',min:20,max:360,step:10,unit:'kW'},{k:'bvMax',sub:'Bergview',min:20,max:360,step:10,unit:'kW'}]},
+   {type:'text',k:'homeAddr',label:'Home address (for Maps links)'},
+   {type:'pair',label:'Distance of each leg (km)',cols:[{k:'kmA',sub:'To Exit 107',min:50,max:400,step:1,unit:''},{k:'kmB',sub:'To Bergview',min:20,max:200,step:1,unit:''},{k:'kmC',sub:'To Clarens',min:20,max:200,step:1,unit:''}]},
+   {type:'pair',label:'Net climb of each leg (%)',hint:'Clarens sits about 170 m above Harrismith.',cols:[{k:'gA',sub:'Leg 1',min:-2,max:3,step:0.05,unit:''},{k:'gB',sub:'Leg 2',min:-2,max:3,step:0.05,unit:''},{k:'gC',sub:'Leg 3',min:-2,max:3,step:0.05,unit:''}]},
+   {type:'pair',label:'Average altitude of each leg (m)',cols:[{k:'altA',sub:'Leg 1',min:0,max:2500,step:50,unit:''},{k:'altB',sub:'Leg 2',min:0,max:2500,step:50,unit:''},{k:'altC',sub:'Leg 3',min:0,max:2500,step:50,unit:''}]},
+   {type:'pair',label:'Toll positions (km from home)',cols:[{k:'tollKmDeHoek',sub:'De Hoek',min:20,max:300,step:1,unit:''},{k:'tollKmWilge',sub:'Wilge',min:30,max:340,step:1,unit:''}]}
+  ]}
+];
+
+const PRESETS = [
+  {name:'Expected', set:{}},
+  {name:'Eco, 95 km/h', set:{n3Out:95,n3Ret:95}},
+  {name:'Fast, 120 km/h', set:{n3Out:120,n3Ret:120}},
+  {name:'Bad weather', set:{rain:1,windOut:10,windRet:10,luggage:110,n3Out:100,n3Ret:100,delayOut:30,delayRet:30}},
+  {name:'Hot day', set:{tempLow:18,tempHigh:34,climate:'heavy'}}
+];
+
+const CHECKLIST = [
+  'Charge to 100% at home the night before, finishing close to departure',
+  'CHARGE app installed with payment loaded ("no app, no charge")',
+  'GridCars app installed for the Bergview charger',
+  'Check both Exit 107 chargers in the apps before leaving: CHARGE Leeukop and Sasol Thanda Tau (GridCars, needs membership)',
+  'Tap and go bank card in the car for the toll plazas',
+  'Tyres at the loaded car pressure on the door placard, no roof box',
+  'Ask Protea Hotel Clarens to reserve a 22 kW AC charger bay',
+  'Backup charger noted: Clarens Retreat, 413 Main Street, 2 x 22 kW',
+  'Check weather and N3 roadworks 48 hours before you leave',
+  'Be off the R712 before dark, animals roam Golden Gate'
+];
+
+/* ===================== MODEL ===================== */
+const G=9.81, CDA=0.60, ETA=0.88, REGEN=0.6, AUX=0.5;
+const SUNRISE=5*60+15, SUNSET=18*60+50;
+let S = {};
+
+const cap = () => S.batt * S.health/100;
+const mass = () => S.kerb + S.people*75 + S.luggage;
+const toMin = t => { const [h,m]=(t||'00:00').split(':').map(Number); return h*60+m; };
+const fmtT = m => { m=((Math.round(m)%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+const fmtD = m => { m=Math.round(m); const h=Math.floor(m/60), mm=m%60; return h>0 ? h+'h '+String(mm).padStart(2,'0')+'m' : mm+' min'; };
+const R = n => 'R'+Math.round(n).toLocaleString('en-ZA').replace(/\u00a0/g,' ');
+
+function tempAt(min){
+  const mean=(S.tempLow+S.tempHigh)/2, amp=(S.tempHigh-S.tempLow)/2;
+  const h=(min%1440)/60;
+  return mean + amp*Math.cos(2*Math.PI*(h-15)/24);
+}
+function airDensity(T,alt){ const P=101325*Math.exp(-alt/8434); return P/(287.05*(T+273.15)); }
+function hvacKw(T){
+  let k;
+  if(T>22) k=Math.min(2.2,0.35+(T-22)*0.18);
+  else if(T<18) k=Math.min(3,0.08*(18-T)+0.1);
+  else k=0.15;
+  k*={off:0,normal:1,heavy:1.5}[S.climate];
+  if(+S.rain>0) k+=0.15*(+S.rain);
+  return k;
+}
+function driveKw(v,wind,rho,m,grade,crr){
+  const vm=v/3.6, va=vm+wind/3.6;
+  const F=crr*m*G + 0.5*rho*CDA*va*Math.abs(va) + m*G*grade/100;
+  const pw=F*vm/1000;
+  return pw>=0 ? pw/ETA : pw*REGEN;
+}
+
+function chargeCalc(socFrom,target,maxKw,clock){
+  const c=cap(), T=tempAt(clock);
+  const tf = T<0?0.6 : T<10?0.8 : 1;
+  let soc=socFrom, min=0;
+  const step=0.5;
+  while(soc<target-1e-9){
+    const s=Math.min(step,target-soc), mid=soc+s/2;
+    const f = mid<20?0.9 : mid<60?1 : mid<80?0.82 : mid<90?0.6 : 0.35;
+    const p=Math.max(1,Math.min(maxKw,S.dcMax*f*tf));
+    min += (s/100*c)/p*60;
+    soc+=s;
+  }
+  return {min:min+S.plugMin, kwh:(target-socFrom)/100*c};
+}
+
+function simulate(dir,o){
+  const out = dir==='out';
+  const c=cap(), m=mass();
+  const n3 = (o.n3!=null) ? o.n3 : (out?S.n3Out:S.n3Ret);
+  const back = out?S.backOut:S.backRet;
+  const wind = out?S.windOut:S.windRet;
+  const delay = out?S.delayOut:S.delayRet;
+  const dhKm=Math.min(S.kmA-2,Math.round(S.tollKmDeHoek)), wiKm=Math.min(S.kmA-1,Math.max(dhKm+1,Math.round(S.tollKmWilge)));
+  const crr = 0.010*([1,1.06,1.15][+S.rain]);
+  const st={soc: out?S.startSocOut:S.startSocRet, clock: toMin(out?S.outTime:S.retTime), cum:0};
+  st.start=st.clock;
+  const r={items:[],legs:[],pts:[],arr:{},costs:{tolls:0,lee:0,bv:0,hotel:0},kwhUsed:0,chargeMin:0,driveMin:0,charges:[],stopsUsed:0,dark:false,tollsList:[]};
+  r.pts.push({km:0,soc:st.soc});
+
+  const wpOut=[{km:dhKm,name:'De Hoek toll plaza',fee:S.tollDeHoek},{km:wiKm,name:'Wilge toll plaza',fee:S.tollWilge}];
+  const wpRet=[{km:S.kmA-wiKm,name:'Wilge toll plaza',fee:S.tollWilge},{km:S.kmA-dhKm,name:'De Hoek toll plaza',fee:S.tollDeHoek}];
+
+  const legs = out ? [
+    {name:'Home to CHARGE Leeukop',km:S.kmA,v:n3,g:S.gA,alt:S.altA,delay:delay*0.75,wps:wpOut,roll:n3>=95?1.04:1.10,road:'N3'},
+    {name:'Leeukop to Bergview',km:S.kmB,v:n3,g:S.gB,alt:S.altB,delay:delay*0.25,wps:[],roll:n3>=95?1.04:1.10,road:'N3'},
+    {name:'Bergview to Clarens',km:S.kmC,v:back,g:S.gC,alt:S.altC,delay:0,wps:[],roll:back>=95?1.04:1.10,road:'N5, R74, R712',back:true}
+  ] : [
+    {name:'Clarens to Bergview',km:S.kmC,v:back,g:-S.gC,alt:S.altC,delay:0,wps:[],roll:back>=95?1.04:1.10,road:'R712, R74, N5',back:true},
+    {name:'Bergview to CHARGE Leeukop',km:S.kmB,v:n3,g:-S.gB,alt:S.altB,delay:delay*0.25,wps:[],roll:n3>=95?1.04:1.10,road:'N3'},
+    {name:'CHARGE Leeukop to Home',km:S.kmA,v:n3,g:-S.gA,alt:S.altA,delay:delay*0.75,wps:wpRet,roll:n3>=95?1.04:1.10,road:'N3'}
+  ];
+  const stopKinds = out ? ['lee','bv'] : ['bv','lee'];
+
+  r.items.push({kind:'start',title:out?'Leave home':'Leave Clarens',time:st.clock,soc:st.soc,sub:out?'Protea Hotel Clarens is the destination':'Protea Hotel Clarens'});
+  const other=(S.tollOther||0);
+  if(other>0){ r.costs.tolls+=other; r.tollsList.push({name:'Other tolls on your route',fee:other}); }
+
+  legs.forEach((leg,li)=>{
+    const steps=Math.max(1,Math.round(leg.km)), dkm=leg.km/steps;
+    const wps=leg.wps.slice().sort((a,b)=>a.km-b.km);
+    let wi=0, kwhLeg=0, minLeg=0;
+    const socStart=st.soc, clockStart=st.clock;
+    const coldM=T=>T<15?1+0.01*(15-T):1;
+    for(let i=0;i<steps;i++){
+      const T=tempAt(st.clock), rho=airDensity(T,leg.alt);
+      const hv=hvacKw(T);
+      const hMove=dkm/leg.v, hDelay=(leg.delay/steps)/60;
+      const e=(driveKw(leg.v,wind,rho,m,leg.g,crr)*hMove + (AUX+hv)*(hMove+hDelay))*leg.roll*coldM(T)*(1+S.extra/100);
+      kwhLeg+=e; st.soc-=e/c*100; st.cum+=dkm;
+      const dt=(hMove+hDelay)*60; st.clock+=dt; minLeg+=dt;
+      r.pts.push({km:st.cum,soc:st.soc});
+      while(wi<wps.length && (i+1)*dkm>=wps[wi].km-1e-9){
+        const w=wps[wi++];
+        r.costs.tolls+=w.fee; r.tollsList.push({name:w.name,fee:w.fee});
+        r.items.push({kind:'toll',title:w.name,time:st.clock,soc:st.soc,km:st.cum,fee:w.fee,sub:R(w.fee)+' card tap'});
+        st.clock+=S.tollStopMin; minLeg+=S.tollStopMin;
+      }
+    }
+    r.kwhUsed+=kwhLeg; r.driveMin+=minLeg;
+    r.legs.push({name:leg.name,km:leg.km,v:leg.v,kwh:kwhLeg,per100:kwhLeg/leg.km*100,min:minLeg,socStart:socStart,socEnd:st.soc,road:leg.road});
+    if(leg.back){ // darkness check for the R712 section
+      if(clockStart%1440<SUNRISE || st.clock%1440>SUNSET) r.dark=true;
+    }
+    const legInfo=leg.km+' km on the '+leg.road+' at '+leg.v+' km/h, '+fmtD(minLeg)+', '+(kwhLeg/leg.km*100).toFixed(1)+' kWh/100 km';
+
+    if(li<2){
+      const kind=stopKinds[li];
+      const item={kind:'stop',legInfo:legInfo,time:st.clock,soc:st.soc,km:st.cum};
+      r.arr[kind]=st.soc;
+      if(kind==='lee'){
+        item.title='CHARGE Leeukop, N3 Exit 107';
+        const target=(o.leeTarget!=null)?o.leeTarget:(out?S.leeOutTarget:S.leeRetTarget);
+        if(st.soc<target-0.01){
+          const cc=chargeCalc(st.soc,target,S.leeMax,st.clock);
+          const cost=Math.round(cc.kwh*S.leeTariff);
+          item.charge={from:st.soc,to:target,kwh:cc.kwh,min:cc.min,cost:cost};
+          r.costs.lee+=cost; r.chargeMin+=cc.min; r.stopsUsed++;
+          st.clock+=cc.min; st.soc=target;
+          r.pts.push({km:st.cum,soc:st.soc});
+        } else item.skip='Already above '+Math.round(target)+'%, no charge needed.';
+      } else {
+        item.title='Engen Bergview 1 Stop, Harrismith';
+        const use=o.bv, target=out?S.bvOutTarget:S.bvRetTarget;
+        if(use && st.soc<target-0.01){
+          const cc=chargeCalc(st.soc,target,S.bvMax,st.clock);
+          const cost=Math.round(cc.kwh*S.bvTariff);
+          item.charge={from:st.soc,to:target,kwh:cc.kwh,min:cc.min,cost:cost};
+          r.costs.bv+=cost; r.chargeMin+=cc.min; r.stopsUsed++;
+          st.clock+=cc.min; st.soc=target;
+          r.pts.push({km:st.cum,soc:st.soc});
+        } else item.skip = use ? 'Already above '+Math.round(target)+'%, no top up needed.' : 'Skipped. Carry on without a top up.';
+        item.optional=true;
+      }
+      item.depart=st.clock; item.socOut=st.soc;
+      r.items.push(item);
+    } else {
+      r.final=st.soc; r.arr.end=st.soc;
+      const item={kind:'end',legInfo:legInfo,time:st.clock,soc:st.soc,km:st.cum,title:out?'Protea Hotel Clarens':'Home'};
+      if(out){
+        if(st.soc<S.hotelTarget-0.01){
+          const kwh=(S.hotelTarget-st.soc)/100*c, cost=Math.round(kwh*S.hotelTariff);
+          item.hotel={from:st.soc,to:S.hotelTarget,kwh:kwh,cost:cost,hours:(S.hotelTarget-st.soc)/100*5.9};
+          r.costs.hotel+=cost;
+        }
+      }
+      r.items.push(item);
+    }
+  });
+  r.endClock=st.clock; r.startClock=st.start; r.totalMin=st.clock-st.start;
+  r.km=st.cum;
+  r.cost=r.costs.tolls+r.costs.lee+r.costs.bv+r.costs.hotel;
+  return r;
+}
+
+function plan(dir,bv,n3){
+  const out=dir==='out';
+  const auto=out?S.leeOutAuto:S.leeRetAuto;
+  let leeTarget=null, autoUsed=null;
+  if(auto){
+    const t=simulate(dir,{bv:false,leeTarget:100,n3:n3});
+    const used=100-t.final;
+    leeTarget=Math.min(100,Math.ceil(used+S.reserve));
+    autoUsed=leeTarget;
+  }
+  const r=simulate(dir,{bv:bv,leeTarget:leeTarget,n3:n3});
+  r.autoTarget=autoUsed;
+  return r;
+}
+function minArrival(r,bvUsed){
+  const a=[r.arr.lee,r.final];
+  if(bvUsed) a.push(r.arr.bv);
+  return Math.min(...a.filter(x=>x!=null));
+}
+function maxSpeed(dir){
+  const bv=dir==='out'?S.bvOutUse:S.bvRetUse;
+  for(let v=130;v>=70;v--){
+    const r=plan(dir,bv,v);
+    if(minArrival(r,bv)>=S.reserve) return v;
+  }
+  return null;
+}
+/*__MODEL_END__*/
+
+/* ===================== UI ===================== */
+const STORE='clarensEvPlanner.v1';
+let tab='out';
+
+function load(){
+  S=JSON.parse(JSON.stringify(DEF));
+  try{
+    const raw=localStorage.getItem(STORE);
+    if(raw){
+      const o=JSON.parse(raw);
+      if(o && typeof o==='object') Object.keys(o).forEach(k=>{
+        if(!(k in DEF)) return;
+        const d=DEF[k], v=o[k];
+        if(typeof d==='number'){ const n=parseFloat(v); if(isFinite(n)) S[k]=n; }
+        else if(typeof d==='boolean'){ if(typeof v==='boolean') S[k]=v; }
+        else if(typeof d==='string'){ if(typeof v==='string' && v.length) S[k]=v; }
+        else if(Array.isArray(d)){ if(Array.isArray(v)) S[k]=v; }
+      });
+    }
+  }catch(e){}
+  if(![0,1,2].includes(+S.rain)) S.rain=0; else S.rain=+S.rain;
+  if(!['off','normal','heavy'].includes(S.climate)) S.climate='normal';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(S.outDate)) S.outDate=DEF.outDate;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(S.retDate)) S.retDate=DEF.retDate;
+  if(!/^\d{1,2}:\d{2}$/.test(S.outTime)) S.outTime=DEF.outTime;
+  if(!/^\d{1,2}:\d{2}$/.test(S.retTime)) S.retTime=DEF.retTime;
+  if(!Array.isArray(S.check)) S.check=[];
+}
+function save(){ try{ localStorage.setItem(STORE,JSON.stringify(S)); }catch(e){} }
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- settings panel ---------- */
+const SPEC={}, SEGS={};
+let openG=0, segN=0;
+function stepHtml(c,small){
+  SPEC[c.k]={min:c.min,max:c.max,step:c.step,num:true};
+  return '<div class="sx-step'+(small?' sm':'')+'"><button type="button" data-step="-1" data-k="'+c.k+'" aria-label="Less">\u2212</button>'+
+    '<div class="mid"><input type="number" inputmode="decimal" id="f_'+c.k+'" data-k="'+c.k+'" min="'+c.min+'" max="'+c.max+'" step="any">'+(c.unit?'<span class="u">'+esc(c.unit)+'</span>':'')+'</div>'+
+    '<button type="button" data-step="1" data-k="'+c.k+'" aria-label="More">+</button></div>';
+}
+function ctrlHtml(c){
+  let s='<div class="sx-f">';
+  if(c.label) s+='<div class="sx-l">'+esc(c.label)+'</div>';
+  if(c.hint) s+='<div class="sx-hint">'+esc(c.hint)+'</div>';
+  if(c.type==='step'){ s+=stepHtml(c,false); }
+  else if(c.type==='pair'){
+    const n=c.cols.length;
+    s+='<div class="sx-pair c'+n+'">'+c.cols.map(x=>'<div><div class="sx-sub">'+esc(x.sub)+'</div>'+stepHtml(x,n>2)+'</div>').join('')+'</div>';
+  }
+  else if(c.type==='seg'){
+    const id='s'+(segN++); SEGS[id]=c;
+    s+='<div class="sx-seg" data-seg="'+id+'">'+c.opts.map(o=>'<button type="button" data-v="'+o[0]+'">'+esc(o[1])+'</button>').join('')+'</div>';
+  }
+  else if(c.type==='dt'){
+    s+='<div class="sx-dt"><input type="date" data-k="'+c.kd+'"><input type="time" data-k="'+c.kt+'"></div>';
+  }
+  else if(c.type==='text'){ s+='<div class="sx-text"><input type="text" data-k="'+c.k+'" autocomplete="off"></div>'; }
+  else if(c.type==='btn'){ s+='<button type="button" class="chip" data-btn="'+c.btn+'">'+esc(c.label)+'</button>'; }
+  else if(c.type==='live'){ s+='<div class="sx-live" id="'+c.id+'"></div>'; }
+  return s+'</div>';
+}
+function groupKeys(g){
+  const ks=[];
+  g.items.forEach(c=>{
+    if(c.keys) ks.push(...c.keys);
+    if(c.k) ks.push(c.k);
+    if(c.kd){ ks.push(c.kd,c.kt); }
+    if(c.cols) c.cols.forEach(x=>ks.push(x.k));
+  });
+  return [...new Set(ks)];
+}
+function buildSettings(){
+  const el=$('#settings'); el.innerHTML='';
+  let h='<p class="sx-intro">Change anything below. The plan on the right updates straight away.</p>';
+  let advShown=false;
+  GROUPS.forEach((g,gi)=>{
+    if(g.adv && !advShown){ h+='<div class="sx-div">Advanced, only if you need it</div>'; advShown=true; }
+    h+='<section class="sx-g'+(gi===openG?' open':'')+'" data-g="'+gi+'">'+
+      '<button type="button" class="sx-h" data-gh="'+gi+'" aria-expanded="'+(gi===openG)+'">'+
+        '<span class="sx-n">'+g.num+'</span><span class="sx-t"><b>'+esc(g.title)+'</b><small id="sum_'+g.id+'"></small></span><span class="sx-c">\u25BE</span></button>'+
+      '<div class="sx-b">'+g.items.map(ctrlHtml).join('')+
+        '<button type="button" class="sx-reset" data-greset="'+gi+'">Reset this section</button></div></section>';
+  });
+  el.innerHTML=h;
+  el.addEventListener('input',onSetInput);
+  el.addEventListener('change',onSetInput);
+  el.addEventListener('click',onSetClick);
+}
+function clampK(k,v){ const s=SPEC[k]; if(!s) return v; v=Math.max(s.min,Math.min(s.max,v)); return Math.round(v*1000)/1000; }
+function applyChange(){ save(); syncControls(); render(); }
+function onSetInput(e){
+  const t=e.target, k=t.dataset.k; if(!k) return;
+  const sp=SPEC[k]; let v;
+  if(sp&&sp.num){
+    v=parseFloat(t.value); if(isNaN(v)) return;
+    if(e.type==='input'){ if(v<sp.min||v>sp.max) return; }
+    else { v=clampK(k,v); t.value=v; }
+  } else { v=t.value; if(v===''&&k!=='homeAddr') return; }
+  S[k]=v; save(); syncControls(k); render();
+}
+function onSetClick(e){
+  const gh=e.target.closest('[data-gh]');
+  if(gh){ const i=+gh.dataset.gh; openG=(openG===i)?-1:i; document.querySelectorAll('.sx-g').forEach(s=>{ const o=(+s.dataset.g===openG); s.classList.toggle('open',o); s.querySelector('.sx-h').setAttribute('aria-expanded',o); }); if(openG>=0){ const s=document.querySelector('.sx-g[data-g="'+openG+'"]'); if(s&&window.innerWidth>900) setTimeout(()=>s.scrollIntoView({block:'nearest',behavior:'smooth'}),50); } return; }
+  const st=e.target.closest('[data-step]');
+  if(st){ const k=st.dataset.k, sp=SPEC[k], d=+st.dataset.step; const cur=parseFloat(S[k]); S[k]=clampK(k,(isNaN(cur)?sp.min:cur)+d*sp.step); applyChange(); return; }
+  const sg=e.target.closest('.sx-seg button');
+  if(sg){ const id=sg.parentElement.dataset.seg, c=SEGS[id]; const o=c.opts.find(o=>String(o[0])===sg.dataset.v); if(o){ c.set(o[0]); applyChange(); } return; }
+  const gr=e.target.closest('[data-greset]');
+  if(gr){ const g=GROUPS[+gr.dataset.greset]; groupKeys(g).forEach(k=>{ if(k in DEF) S[k]=JSON.parse(JSON.stringify(DEF[k])); }); applyChange(); return; }
+  const b=e.target.closest('[data-btn]');
+  if(b && b.dataset.btn==='matchMaps'){ S.tollOther=Math.max(0,277-S.tollDeHoek-S.tollWilge); applyChange(); }
+}
+function syncControls(){
+  const act=document.activeElement;
+  document.querySelectorAll('#settings [data-k]').forEach(inp=>{
+    if(inp.tagName!=='INPUT'||inp===act) return;
+    const v=S[inp.dataset.k]; if(v!==undefined && String(inp.value)!==String(v)) inp.value=v;
+  });
+  document.querySelectorAll('#settings .sx-seg').forEach(sg=>{
+    const c=SEGS[sg.dataset.seg]; const cur=c.get();
+    sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',cur!==null&&cur!==undefined&&String(cur)===b.dataset.v));
+  });
+  GROUPS.forEach(g=>{ const el=document.getElementById('sum_'+g.id); if(el){ try{ el.textContent=g.summary(); }catch(e){} } });
+  const sl=document.getElementById('speedLive');
+  if(sl){
+    try{
+      const a=maxSpeed('out'), b=maxSpeed('ret');
+      sl.innerHTML='Fastest N3 speed that keeps your '+S.reserve+'% buffer: <b>'+(a==null?'none':a)+' km/h</b> going, <b>'+(b==null?'none':b)+' km/h</b> coming home.';
+    }catch(e){}
+  }
+}
+function presetOn(p){
+  const keys=new Set(); PRESETS.forEach(q=>Object.keys(q.set).forEach(k=>keys.add(k)));
+  for(const k of keys){ const want=(k in p.set)?p.set[k]:DEF[k]; if(String(S[k])!==String(want)) return false; }
+  return true;
+}
+function markPresets(){ document.querySelectorAll('#presets .chip').forEach((c,i)=>c.classList.toggle('on',presetOn(PRESETS[i]))); }
+function buildPresets(){
+  const el=$('#presets');
+  PRESETS.forEach((p,i)=>{
+    const b=document.createElement('button'); b.className='chip'; b.textContent=p.name; b.dataset.i=i;
+    b.onclick=()=>{
+      const keep={check:S.check};
+      const base=JSON.parse(JSON.stringify(DEF));
+      ['outDate','outTime','retDate','retTime','startSocOut','startSocRet','leeOutAuto','leeRetAuto','leeOutTarget','leeRetTarget','bvOutUse','bvRetUse','bvOutTarget','bvRetTarget'].forEach(k=>base[k]=S[k]);
+      S=Object.assign(base,p.set,keep); save(); syncControls(); render();
+    };
+    el.appendChild(b);
+  });
+}
+
+function socClass(s){ return s>=S.reserve?'ok':(s>=0?'warn':'bad'); }
+function bar(s){ const w=Math.max(0,Math.min(100,s)); return '<div class="socrow"><div class="bar '+socClass(s)+'"><span style="width:'+w+'%"></span></div><b>'+Math.round(s)+'%</b></div>'; }
+
+function chartSvg(r,dir){
+  const pw=(document.getElementById('pane')||{}).clientWidth||700; const W=Math.max(300,Math.min(700,pw-34)); const narrow=W<520; const H=narrow?262:270, L=narrow?38:44, Rr=14, T=14, B=narrow?60:46; const fs=narrow?11.5:11.5;
+  const total=r.km, X=km=>L+(km/total)*(W-L-Rr), Y=s=>T+(1-Math.max(-5,Math.min(100,s))/100)*(H-T-B);
+  const cLine=cssv('--line')||'#e1e8eb', cMut=cssv('--muted')||'#62747d', cInk=cssv('--ink')||'#14232b', cAcc=cssv('--accent')||'#0b7a75', cBad=cssv('--bad')||'#d03a3a', cCard=cssv('--card')||'#fff';
+  let s='<svg class="chart" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Battery level along the route">';
+  [0,25,50,75,100].forEach(v=>{ s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+cLine+'"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" font-size="'+fs+'" text-anchor="end" fill="'+cMut+'">'+v+'%</text>'; });
+  for(let k=0;k<=total;k+=(narrow?200:100)){ s+='<text x="'+X(k)+'" y="'+(H-B+16)+'" font-size="'+fs+'" text-anchor="'+(X(k)>W-50?'end':'middle')+'" fill="'+cMut+'">'+k+' km</text>'; }
+  s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(S.reserve)+'" y2="'+Y(S.reserve)+'" stroke="'+cBad+'" stroke-dasharray="5 4"/><text x="'+(W-Rr)+'" y="'+(Y(S.reserve)-4)+'" font-size="'+fs+'" text-anchor="end" fill="'+cBad+'">'+(narrow?'buffer ':'your buffer ')+S.reserve+'%</text>';
+  const pts=r.pts.map(p=>X(p.km).toFixed(1)+','+Y(p.soc).toFixed(1)).join(' ');
+  s+='<polygon points="'+X(0)+','+Y(0)+' '+pts+' '+X(total)+','+Y(0)+'" fill="'+cAcc+'" opacity=".10"/>';
+  s+='<polyline points="'+pts+'" fill="none" stroke="'+cAcc+'" stroke-width="3" stroke-linejoin="round"/>';
+  r.items.filter(i=>i.kind==='stop'||i.kind==='end'||i.kind==='start').forEach(i=>{
+    const km=i.kind==='start'?0:i.km;
+    const name=i.kind==='start'?(dir==='out'?'Home':'Clarens'):(i.kind==='end'?(dir==='out'?'Clarens':'Home'):(i.title.indexOf('Leeukop')>=0?'Leeukop':'Bergview'));
+    const sc=i.kind==='start'?i.soc:i.soc;
+    s+='<circle cx="'+X(km)+'" cy="'+Y(sc)+'" r="5" fill="'+cCard+'" stroke="'+cAcc+'" stroke-width="2.5"/>';
+    if(i.charge) s+='<circle cx="'+X(km)+'" cy="'+Y(i.socOut)+'" r="5" fill="'+cAcc+'"/>';
+    let anchor=km===0?'start':(km>=total-1?'end':'middle');
+    s+='<text x="'+X(km)+'" y="'+(narrow?(name==='Bergview'?H-6:H-24):H-8)+'" font-size="'+(narrow?11.5:12)+'" font-weight="700" text-anchor="'+anchor+'" fill="'+cInk+'">'+name+'</text>';
+  });
+  return s+'</svg>';
+}
+
+function dateLabel(iso){
+  try{ const d=new Date(iso+'T12:00:00'); return d.toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return iso; }
+}
+
+function renderDirection(dir){
+  const out=dir==='out';
+  const bvOn=out?S.bvOutUse:S.bvRetUse;
+  const withBv=plan(dir,true), noBv=plan(dir,false);
+  const r=bvOn?withBv:noBv;
+  const rec=maxSpeed(dir);
+  const speed=out?S.n3Out:S.n3Ret;
+  const dispDate=dateLabel(out?S.outDate:S.retDate);
+  let h='';
+  h+='<div class="card pad"><div class="h2">'+(out?'Going to Clarens':'Coming home')+', '+esc(dispDate)+'</div>';
+
+  // alerts
+  const al=[];
+  r.items.forEach(i=>{
+    if(i.kind==='stop'||i.kind==='end'){
+      const label=i.title;
+      if(i.soc<0) al.push(['bad','You run flat before '+label+'. Raise the charge target, slow down, or add a stop.']);
+      else if(i.soc<S.reserve) al.push(['warn','Only '+Math.round(i.soc)+'% on arrival at '+label+', below your '+S.reserve+'% buffer.']);
+    }
+  });
+  if(rec==null) al.push(['bad','Even at 70 km/h you cannot keep '+S.reserve+'% at every arrival with these settings. Raise the charge target.']);
+  else if(speed>rec) al.push(['warn','Fastest N3 speed that keeps at least '+S.reserve+'% at every arrival is <b>'+rec+' km/h</b>. You planned '+speed+'. <button data-apply="'+rec+'" data-dir="'+dir+'">Use '+rec+'</button>']);
+  else al.push(['ok','Your '+speed+' km/h N3 speed keeps every arrival above your '+S.reserve+'% buffer. The fastest speed that still does is <b>'+rec+' km/h</b>.']);
+  const dh=r.items.find(i=>i.kind==='toll'&&i.title.indexOf('De Hoek')>=0);
+  if(dh){ al.push(['info','<b>Checkpoint at De Hoek:</b> you should have about '+Math.round(dh.soc)+'%. If you are below '+Math.round(dh.soc-5)+'%, drop to 95 km/h.']); }
+  if(r.dark) al.push(['warn','Part of the R712 section is in darkness (sunrise about 05:15, sunset about 18:50). Animals roam freely around Golden Gate, so go slowly or shift your times.']);
+  const lee=r.items.find(i=>i.title&&i.title.indexOf('Leeukop')>=0&&i.kind==='stop');
+  al.push(['info','<b>Exit 107 has two DC options.</b> CHARGE Leeukop (6 DC) and the Sasol Thanda Tau charger (GridCars, 100 kW and 75 kW DC, membership needed). If one is down or full, use the other. Your car charges at about 40 kW, so the faster charger will not speed you up. Switch between them in Settings, under Where will you charge.']);
+  if(!out && S.retDate==='2027-01-01') al.push(['info','1 January is a public holiday, so expect heavier northbound traffic and busier chargers.']);
+  if(+S.rain>0) al.push(['info','Rain raises rolling resistance and demisting load. The model has already added this.']);
+  if(S.tempHigh>=32) al.push(['info','Hot afternoon: aircon load is higher, already included.']);
+  if(S.tempLow<=5) al.push(['info','Cold battery charges slower, already included.']);
+  h+=al.map(a=>'<div class="alert '+a[0]+'">'+a[1]+'</div>').join('');
+  h+='</div>';
+
+  // KPIs
+  const arr=r.items[r.items.length-1];
+  h+='<div class="kpis">'+
+    kpi('Arrive',fmtT(arr.time),Math.round(arr.soc)+'% battery')+
+    kpi('Total time',fmtD(r.totalMin),'driving '+fmtD(r.driveMin)+', charging '+fmtD(r.chargeMin))+
+    kpi('Distance',Math.round(r.km)+' km','')+
+    kpi('Energy',r.kwhUsed.toFixed(1)+' kWh',(r.kwhUsed/r.km*100).toFixed(1)+' kWh/100 km')+
+    kpi('Trip cost',R(r.cost),'tolls '+R(r.costs.tolls)+', charging '+R(r.costs.lee+r.costs.bv+r.costs.hotel))+
+  '</div>';
+
+  // compare
+  h+='<div class="card pad"><div class="h2">Bergview plan A and plan B</div><div class="cmp">'+
+    cmpBox('Top up at Bergview',withBv,bvOn)+cmpBox('Skip Bergview',noBv,!bvOn)+'</div>'+
+    '<div class="note" style="margin-top:8px">Change this in Settings under Where will you charge. The outlined box is what the timeline below uses.</div></div>';
+
+  // chart
+  h+='<div class="card pad"><div class="h2">Battery along the route</div>'+chartSvg(r,dir)+'</div>';
+
+  // timeline
+  h+='<div class="card pad"><div class="h2">Timeline</div><div class="tl">';
+  const seq=[];
+  r.items.forEach(i=>{
+    if(i.legInfo){ let k=seq.length-1; while(k>=0 && seq[k].kind==='toll') k--; seq.splice(k+1,0,{conn:i.legInfo}); }
+    seq.push(i);
+  });
+  seq.forEach(i=>{
+    if(i.conn){ h+='<div class="tl-conn">'+esc(i.conn)+'</div>'; return; }
+    const st=(i.kind==='toll')?'toll':socClass(i.soc);
+    h+='<div class="tl-item '+st+'"><div class="tl-time">'+fmtT(i.time)+'</div><div class="tl-dot"></div><div class="tl-body">';
+    h+='<div class="tl-title">'+esc(i.title)+(i.optional?' <span class="note">(optional)</span>':'')+'</div>';
+    if(i.sub) h+='<div class="tl-sub">'+esc(i.sub)+'</div>';
+    if(i.kind!=='toll') h+=bar(i.soc);
+    if(i.charge){
+      h+='<div class="chg"><b>Charge '+Math.round(i.charge.from)+'% to '+Math.round(i.charge.to)+'%</b>'+(r.autoTarget&&i.title.indexOf('Leeukop')>=0?' (auto target)':'')+'<br>'+i.charge.kwh.toFixed(1)+' kWh, about '+fmtD(i.charge.min)+' including plug in, '+R(i.charge.cost)+'<br>Leave at <b>'+fmtT(i.depart)+'</b> with '+Math.round(i.socOut)+'%</div>';
+    } else if(i.skip) h+='<div class="skip">'+esc(i.skip)+'</div>';
+    if(i.hotel) h+='<div class="chg"><b>Overnight AC charge '+Math.round(i.hotel.from)+'% to '+Math.round(i.hotel.to)+'%</b><br>'+i.hotel.kwh.toFixed(1)+' kWh at the hotel, about '+R(i.hotel.cost)+'. Ask for an AC bay when you check in. The car charges AC slowly (a full charge takes about 5.9 h), so allow about '+i.hotel.hours.toFixed(1)+' h.</div>';
+    h+='</div></div>';
+  });
+  h+='</div></div>';
+
+  // legs table
+  h+='<div class="card pad"><div class="h2">Leg details</div><table><tr><th>Leg</th><th class="r">km</th><th class="r">km/h</th><th class="r">kWh/100</th><th class="r">kWh</th><th class="r">Battery</th></tr>'+
+    r.legs.map(l=>'<tr><td>'+esc(l.name)+'</td><td class="r">'+Math.round(l.km)+'</td><td class="r">'+l.v+'</td><td class="r">'+l.per100.toFixed(1)+'</td><td class="r">'+l.kwh.toFixed(1)+'</td><td class="r">'+Math.round(l.socStart)+'% to '+Math.round(l.socEnd)+'%</td></tr>').join('')+
+    '</table></div>';
+  return h;
+}
+function kpi(a,b,c){ return '<div class="kpi"><small>'+a+'</small><b>'+b+'</b><br><span>'+c+'</span></div>'; }
+function cmpBox(title,r,pick){
+  const last=r.items[r.items.length-1];
+  return '<div class="box'+(pick?' pick':'')+'"><small>'+title+'</small><br><b>'+fmtT(last.time)+'</b> with <b>'+Math.round(last.soc)+'%</b><br><small>total '+fmtD(r.totalMin)+', charging '+fmtD(r.chargeMin)+', '+R(r.cost)+'</small></div>';
+}
+
+function renderCosts(){
+  const o=plan('out',S.bvOutUse), b=plan('ret',S.bvRetUse);
+  const rows=(r,label,hotel)=>{
+    let t='<tr><td colspan="2"><b>'+label+'</b></td></tr>';
+    r.tollsList.forEach(x=>t+='<tr><td>'+esc(x.name)+'</td><td class="r">'+R(x.fee)+'</td></tr>');
+    const lee=r.items.find(i=>i.charge&&i.title.indexOf('Leeukop')>=0), bv=r.items.find(i=>i.charge&&i.title.indexOf('Bergview')>=0);
+    if(lee) t+='<tr><td>CHARGE Leeukop, '+lee.charge.kwh.toFixed(1)+' kWh at R'+S.leeTariff.toFixed(2)+'</td><td class="r">'+R(lee.charge.cost)+'</td></tr>';
+    if(bv) t+='<tr><td>Bergview top up, '+bv.charge.kwh.toFixed(1)+' kWh at R'+S.bvTariff.toFixed(2)+'</td><td class="r">'+R(bv.charge.cost)+'</td></tr>';
+    if(hotel&&r.costs.hotel>0){ const hh=r.items[r.items.length-1].hotel; t+='<tr><td>Hotel AC charge, '+hh.kwh.toFixed(1)+' kWh at R'+S.hotelTariff.toFixed(2)+'</td><td class="r">'+R(r.costs.hotel)+'</td></tr>'; }
+    t+='<tr class="tot"><td>Subtotal</td><td class="r">'+R(r.cost)+'</td></tr>';
+    return t;
+  };
+  return '<div class="card pad"><div class="h2">Trip costs</div><table>'+rows(o,'Going',true)+rows(b,'Return',false)+
+    '<tr class="tot"><td>Whole trip</td><td class="r">'+R(o.cost+b.cost)+'</td></tr></table>'+
+    '<div class="note" style="margin-top:8px">Charging at home before you leave and after you return is not included. Prices are listed tariffs and can change. The hotel and GridCars prices are community listed and could be higher.</div></div>';
+}
+
+function renderChecklist(){
+  return '<div class="card pad"><div class="h2">Before you leave</div>'+CHECKLIST.map((t,i)=>'<div class="cl'+(S.check[i]?' done':'')+'"><input type="checkbox" data-ck="'+i+'" '+(S.check[i]?'checked':'')+'><span>'+esc(t)+'</span></div>').join('')+'</div>';
+}
+
+const TABS=[['out','Going'],['ret','Return'],['map','Map'],['cost','Costs'],['list','Checklist']];
+function render(keepFocus){
+  $('#rtabs').innerHTML=TABS.map(t=>'<button data-tab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('');
+  let h='';
+  if(tab==='out') h=renderDirection('out');
+  else if(tab==='ret') h=renderDirection('ret');
+  else if(tab==='map') h=renderMap();
+  else if(tab==='cost') h=renderCosts();
+  else h=renderChecklist();
+  $('#pane').innerHTML='<div class="pane">'+h+'</div>';
+  syncControls(); updateLive(); markPresets(); if(tab==='map') drawMap();
+}
+
+function planText(){
+  let t='K&P Clarens EV Trip Plan, BYD Dolphin Surf Dynamic\n';
+  ['out','ret'].forEach(d=>{
+    const r=plan(d,d==='out'?S.bvOutUse:S.bvRetUse);
+    t+='\n'+(d==='out'?'GOING ':'RETURN ')+dateLabel(d==='out'?S.outDate:S.retDate)+'\n';
+    r.items.forEach(i=>{
+      t+=fmtT(i.time)+'  '+i.title+', '+Math.round(i.soc)+'%';
+      if(i.kind==='toll') t+=', '+R(i.fee||0);
+      if(i.charge) t+='\n        Charge to '+Math.round(i.charge.to)+'% ('+i.charge.kwh.toFixed(1)+' kWh, '+fmtD(i.charge.min)+', '+R(i.charge.cost)+'), leave '+fmtT(i.depart);
+      t+='\n';
+    });
+    t+='Cost '+R(r.cost)+', '+fmtD(r.totalMin)+' door to door\n';
+  });
+  return t;
+}
+
+
+/* ===================== THEMES ===================== */
+const THEMES=[
+  {id:'clarens',name:'Clarens',dot:'linear-gradient(135deg,#0b7a75,#0a5c63)',meta:'#0a5c63'},
+  {id:'night',name:'Night Drive',dot:'linear-gradient(135deg,#0a1626,#2fc4bb)',meta:'#0a1626'},
+  {id:'festive',name:'Festive',dot:'linear-gradient(135deg,#b3261e,#17663a)',meta:'#b3261e'},
+  {id:'sunset',name:'Sunset',dot:'linear-gradient(135deg,#5b2a86,#f2994a)',meta:'#a8326b'}
+];
+const THEME_KEY='clarensEvPlanner.theme';
+let theme='sunset';
+function applyTheme(id,rerender){
+  if(!THEMES.some(t=>t.id===id)) id='sunset';
+  theme=id; document.body.dataset.theme=id;
+  try{ localStorage.setItem(THEME_KEY,id); }catch(e){}
+  let m=document.querySelector('meta[name=theme-color]'); if(!m){ m=document.createElement('meta'); m.name='theme-color'; document.head.appendChild(m); }
+  m.content=THEMES.find(t=>t.id===id).meta;
+  document.querySelectorAll('.tchip').forEach(b=>b.classList.toggle('on',b.dataset.theme===id));
+  if(rerender) render();
+}
+function buildThemes(){
+  const el=document.getElementById('themes');
+  THEMES.forEach(t=>{
+    const b=document.createElement('button'); b.className='tchip'; b.dataset.theme=t.id;
+    b.innerHTML='<i style="background:'+t.dot+'"></i>'+t.name;
+    b.onclick=()=>applyTheme(t.id,true);
+    el.appendChild(b);
+  });
+  const f=document.getElementById('flakes');
+  for(let i=0;i<22;i++){
+    const s=document.createElement('span');
+    s.style.left=(Math.random()*100)+'%'; s.style.setProperty('--y',(Math.random()*55+4)+'px');
+    s.style.animationDelay=(-Math.random()*7)+'s'; s.style.animationDuration=(5+Math.random()*5)+'s';
+    f.appendChild(s);
+  }
+  let saved=null; try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
+  if(!saved) saved='sunset';
+  applyTheme(saved,false);
+}
+const cssv=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+
+
+function updateLive(){
+  try{
+    const o=plan('out',S.bvOutUse), b=plan('ret',S.bvRetUse);
+    const lo=o.items[o.items.length-1], lb=b.items[b.items.length-1];
+    const warn=Math.min(minArrival(o,S.bvOutUse),minArrival(b,S.bvRetUse))<S.reserve;
+    document.getElementById('liveTxt').innerHTML='Clarens: <b>'+fmtT(lo.time)+'</b> at '+Math.round(lo.soc)+'%<br>Home: <b>'+fmtT(lb.time)+'</b> at '+Math.round(lb.soc)+'%'+(warn?' <span style="color:var(--bad);font-weight:700">Low battery</span>':'');
+  }catch(e){}
+}
+let rzT; window.addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(tab==='out'||tab==='ret'||tab==='map') render(); },150); });
+window.addEventListener('orientationchange',()=>setTimeout(()=>render(),250));
+
+
+/* ===================== MAP ===================== */
+const PLACES={
+  home:{name:'Home',lat:-26.115,lon:27.965,approx:true},
+  dehoek:{name:'De Hoek toll plaza',lat:-26.6636,lon:28.3897},
+  wilge:{name:'Wilge toll plaza',lat:-27.0246,lon:28.6033},
+  lee:{name:'N3 Exit 107 (CHARGE Leeukop and Sasol Thanda Tau)',lat:-27.5509,lon:28.8402,approx:true},
+  bv:{name:'Engen Bergview 1 Stop',lat:-28.2551,lon:29.1152},
+  clarens:{name:'Protea Hotel Clarens',lat:-28.5133,lon:28.4220}
+};
+/* simplified path through real waypoints, not turn by turn */
+const WPTS=[[-26.115,27.965],[-26.19,27.925],[-26.285,27.905],[-26.285,28.00],[-26.27,28.10],[-26.255,28.20],[-26.33,28.27],[-26.42,28.33],[-26.50,28.375],
+ [-26.6636,28.3897],[-26.84,28.50],[-27.0246,28.6033],[-27.28,28.72],[-27.5582,28.8328],[-27.85,28.96],[-28.06,29.05],[-28.2551,29.1152],
+ [-28.34,29.06],[-28.43,28.95],[-28.50,28.83],[-28.505,28.74],[-28.504,28.609],[-28.505,28.52],[-28.5133,28.4220]];
+const IDX={lee:13,bv:16,end:23};
+const TOWNS=[['Heidelberg',-26.50,28.36],['Warden',-27.85,28.95],['Golden Gate',-28.455,28.60]];
+let RAW=null;
+function hav(a,b){const R=6371,p1=a[0]*Math.PI/180,p2=b[0]*Math.PI/180,dl=(b[1]-a[1])*Math.PI/180,dp=p2-p1;const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function rawInit(){ if(RAW) return; RAW=[0]; for(let i=1;i<WPTS.length;i++) RAW.push(RAW[i-1]+hav(WPTS[i-1],WPTS[i])); }
+function pointAtKm(km){
+  rawInit();
+  const a=S.kmA,b=S.kmB,c=S.kmC,tot=a+b+c; km=Math.max(0,Math.min(tot,km));
+  let raw;
+  if(km<=a) raw=km*RAW[IDX.lee]/a;
+  else if(km<=a+b) raw=RAW[IDX.lee]+(km-a)*(RAW[IDX.bv]-RAW[IDX.lee])/b;
+  else raw=RAW[IDX.bv]+(km-a-b)*(RAW[IDX.end]-RAW[IDX.bv])/c;
+  let i=1; while(i<RAW.length-1 && RAW[i]<raw) i++;
+  const t=(raw-RAW[i-1])/Math.max(1e-9,RAW[i]-RAW[i-1]);
+  return [WPTS[i-1][0]+(WPTS[i][0]-WPTS[i-1][0])*t, WPTS[i-1][1]+(WPTS[i][1]-WPTS[i-1][1])*t];
+}
+const mx=lon=>(lon+180)/360;
+const my=lat=>{const s=Math.sin(lat*Math.PI/180);return 0.5-Math.log((1+s)/(1-s))/(4*Math.PI);};
+
+let mapDir='out', mapFocus='all', mapTiles=true;
+try{ if(localStorage.getItem('clarensEvPlanner.maptiles')==='0') mapTiles=false; }catch(e){}
+
+function placeFor(item,dir){
+  if(item.kind==='start') return dir==='out'?'home':'clarens';
+  if(item.kind==='end') return dir==='out'?'clarens':'home';
+  if(item.title.indexOf('De Hoek')>=0) return 'dehoek';
+  if(item.title.indexOf('Wilge')>=0) return 'wilge';
+  if(item.title.indexOf('Leeukop')>=0) return 'lee';
+  return 'bv';
+}
+const shortName={home:'Home',clarens:'Clarens',dehoek:'De Hoek toll',wilge:'Wilge toll',lee:'Leeukop',bv:'Bergview'};
+const navG=(lat,lon)=>'https://www.google.com/maps/dir/?api=1&destination='+lat+','+lon+'&travelmode=driving';
+const navA=(lat,lon)=>'https://maps.apple.com/?daddr='+lat+','+lon+'&dirflg=d';
+function fullRouteUrl(dir){
+  const L=PLACES.lee, B=PLACES.bv, C=PLACES.clarens;
+  if(dir==='out') return 'https://www.google.com/maps/dir/?api=1&destination='+C.lat+','+C.lon+'&waypoints='+L.lat+','+L.lon+'%7C'+B.lat+','+B.lon+'&travelmode=driving';
+  return 'https://www.google.com/maps/dir/?api=1&origin='+C.lat+','+C.lon+'&destination='+encodeURIComponent(S.homeAddr||'Johannesburg')+'&waypoints='+B.lat+','+B.lon+'%7C'+L.lat+','+L.lon+'&travelmode=driving';
+}
+
+function renderMap(){
+  const bvOn=mapDir==='out'?S.bvOutUse:S.bvRetUse;
+  const r=plan(mapDir,bvOn);
+  const out=mapDir==='out';
+  let n=0;
+  const rows=r.items.map(i=>{
+    n++;
+    const pk=placeFor(i,mapDir), pl=PLACES[pk];
+    const cls=i.kind==='toll'?'toll':(i.kind==='end'?'end':'');
+    let extra='';
+    if(i.kind==='toll') extra=R(i.fee||0)+' card tap';
+    else if(i.charge) extra='Charge '+Math.round(i.charge.from)+'% to '+Math.round(i.charge.to)+'%, about '+fmtD(i.charge.min)+', '+R(i.charge.cost);
+    else if(i.skip) extra=i.skip;
+    else if(i.hotel) extra='Overnight AC charge to '+Math.round(i.hotel.to)+'%';
+    const links=(i.kind==='toll'||i.kind==='start')?'':'<div style="margin-top:4px"><a href="'+navG(pl.lat,pl.lon)+'" target="_blank" rel="noopener">Navigate (Google)</a><a href="'+navA(pl.lat,pl.lon)+'" target="_blank" rel="noopener">Apple Maps</a></div>';
+    const note=(pk==='lee')?'<div class="m">CHARGE Leeukop is on the west side, Sasol Thanda Tau on the east side of the same exit.</div>':(pl.approx?'<div class="m">Position approximate. Confirm in the app.</div>':'');
+    return '<li><div class="sn '+cls+'">'+n+'</div><div><b>'+esc(i.title)+'</b> <span class="m">at '+fmtT(i.time)+(i.kind!=='toll'?' with '+Math.round(i.soc)+'%':'')+'</span>'+(extra?'<div class="m">'+esc(extra)+'</div>':'')+note+links+'</div></li>';
+  }).join('');
+
+  return '<div class="mapgrid"><div class="card pad">'+
+    '<div class="mapbar"><div class="seg"><button data-mdir="out" class="'+(out?'on':'')+'">Going</button><button data-mdir="ret" class="'+(!out?'on':'')+'">Return</button></div>'+
+    '<button class="chip" data-mtiles="1">Street map: '+(mapTiles?'On':'Off')+'</button></div>'+
+    '<div class="mapbar">'+[['all','Full route'],['a','Home to Leeukop'],['b','Leeukop to Bergview'],['c','Bergview to Clarens']].map(f=>'<button class="chip'+(mapFocus===f[0]?' on':'')+'" data-mfocus="'+f[0]+'">'+f[1]+'</button>').join('')+'</div>'+
+    '<div class="mapstage" id="mapStage"></div>'+
+    '<div class="legend"><span>Battery along the route:<i class="grad"></i>100% to 0%</span><span>Numbers match the list</span><span>Squares are tolls</span></div>'+
+    '<div class="note" style="margin-top:8px">The line is a simplified path through real stop and toll locations, not turn by turn. Use the buttons to navigate. The street map needs signal, the route and stops work without it.</div>'+
+  '</div>'+
+  '<div><div class="card pad"><div class="h2">'+(out?'Going':'Return')+' stops</div><ul class="stoplist">'+rows+'</ul></div>'+
+  '<div class="card pad"><div class="h2">Navigate</div><a class="bigbtn" href="'+fullRouteUrl(mapDir)+'" target="_blank" rel="noopener">Open whole route in Google Maps</a>'+
+  '<div class="note">'+(out?'Starts from your current location and passes the Leeukop and Bergview chargers.':'Starts at Protea Hotel Clarens, passes Bergview and Leeukop, ends at the home address in Settings, under Car and route details.')+'</div></div></div></div>';
+}
+
+function drawMap(){
+  const st=document.getElementById('mapStage'); if(!st) return;
+  rawInit();
+  const W=Math.max(260,Math.round(st.clientWidth));
+  const full=(mapFocus==='all');
+  const H=Math.round(full?Math.min(680,Math.max(430,W*1.5)):Math.min(520,Math.max(340,W)));
+  st.style.height=H+'px';
+  const bvOn=mapDir==='out'?S.bvOutUse:S.bvRetUse;
+  const r=plan(mapDir,bvOn), out=mapDir==='out';
+  const total=S.kmA+S.kmB+S.kmC;
+  const rng={all:[0,total],a:[0,S.kmA],b:[S.kmA,S.kmA+S.kmB],c:[S.kmA+S.kmB,total]}[mapFocus];
+  let a0=90,a1=-90,o0=180,o1=-180;
+  for(let k=rng[0];k<=rng[1]+0.01;k+=2){ const p=pointAtKm(k); a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);o0=Math.min(o0,p[1]);o1=Math.max(o1,p[1]); }
+  let dx=mx(o1)-mx(o0), dy=my(a0)-my(a1);
+  const padX=Math.max(dx*0.22,0.0006), padY=Math.max(dy*0.10,0.0006);
+  const x0=mx(o0)-padX, x1=mx(o1)+padX, y0=my(a1)-padY*0.8, y1=my(a0)+padY*2.2;
+  const zf=Math.min(Math.log2(W/(256*(x1-x0))),Math.log2(H/(256*(y1-y0))),12.5);
+  const SC=256*Math.pow(2,zf), cx=(x0+x1)/2, cy=(y0+y1)/2;
+  const P=(lat,lon)=>[W/2+(mx(lon)-cx)*SC, H/2+(my(lat)-cy)*SC];
+  const dark=document.body.dataset.theme==='night';
+  let html='';
+
+  // tiles
+  st.innerHTML='';
+  st.classList.remove('hastiles');
+  if(mapTiles){
+    const zi=Math.max(3,Math.min(14,Math.round(zf))), n=Math.pow(2,zi), ts=256*Math.pow(2,zf-zi);
+    const tx0=Math.floor(cx*n-(W/2)/ts), tx1=Math.floor(cx*n+(W/2)/ts), ty0=Math.floor(cy*n-(H/2)/ts), ty1=Math.floor(cy*n+(H/2)/ts);
+    const tl=document.createElement('div'); tl.className='tiles';
+    const style=dark?'dark_all':'rastertiles/voyager';
+    for(let tx=tx0;tx<=tx1;tx++) for(let ty=ty0;ty<=ty1;ty++){
+      if(ty<0||ty>=n||tx<0||tx>=n) continue;
+      const img=new Image(); img.alt=''; img.decoding='async';
+      img.style.left=(W/2+(tx-cx*n)*ts).toFixed(1)+'px'; img.style.top=(H/2+(ty-cy*n)*ts).toFixed(1)+'px';
+      img.style.width=(ts+0.6).toFixed(1)+'px'; img.style.height=(ts+0.6).toFixed(1)+'px';
+      img.onload=()=>st.classList.add('hastiles'); img.onerror=()=>img.remove();
+      img.src='https://'+'abcd'[(tx+ty)%4]+'.basemaps.cartocdn.com/'+style+'/'+zi+'/'+tx+'/'+ty+'.png';
+      tl.appendChild(img);
+    }
+    st.appendChild(tl);
+  }
+  const attr=document.createElement('div'); attr.className='attr'; attr.textContent='© OpenStreetMap contributors © CARTO'; st.appendChild(attr);
+
+  // svg overlay
+  const cL=cssv('--line')||'#ddd';
+  html+='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Route map">';
+  // graticule (offline background)
+  html+='<g class="gr" stroke="'+cL+'" stroke-width="1">';
+  for(let la=Math.ceil(a0-1);la<=a1+1;la+=0.5){ const y=P(la,28)[1]; html+='<line x1="0" x2="'+W+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>'; }
+  for(let lo=Math.floor(o0-1);lo<=o1+1;lo+=0.5){ const x=P(-27,lo)[0]; html+='<line y1="0" y2="'+H+'" x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'"/>'; }
+  html+='</g>';
+  TOWNS.forEach(t=>{ const q=P(t[1],t[2]); if(q[0]>4&&q[0]<W-50&&q[1]>8&&q[1]<H-4) html+='<text class="town" x="'+(q[0]+6).toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'">'+t[0]+'</text>'; });
+
+  // route: casing then SOC coloured segments
+  const pts=r.pts;
+  const socAt=km=>{ // km along the travel direction
+    if(!pts.length) return 50;
+    let i=0; while(i<pts.length-1 && pts[i].km<km) i++;
+    if(i===0) return pts[0].soc;
+    const a=pts[i-1], b=pts[i]; const t=(km-a.km)/Math.max(1e-9,b.km-a.km);
+    return a.soc+(b.soc-a.soc)*Math.max(0,Math.min(1,t));
+  };
+  const step=2, seg=[];
+  for(let k=0;k<total;k+=step){ const k2=Math.min(total,k+step); seg.push([k,k2]); }
+  const pathD=[]; seg.forEach(s=>{ const p=P.apply(null,pointAtKm(s[0])); pathD.push(p); }); pathD.push(P.apply(null,pointAtKm(total)));
+  html+='<polyline fill="none" stroke="'+(cssv('--card')||'#fff')+'" stroke-width="'+(full?8:11)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".95" points="'+pathD.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'"/>';
+  seg.forEach(s=>{
+    const mid=(s[0]+s[1])/2, trav=out?mid:total-mid;
+    const soc=Math.max(0,Math.min(100,socAt(trav)));
+    const col='hsl('+(soc*1.2).toFixed(0)+',75%,'+(dark?55:42)+'%)';
+    const a=P.apply(null,pointAtKm(s[0])), b=P.apply(null,pointAtKm(s[1]));
+    html+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+(full?4.5:7)+'" stroke-linecap="round"/>';
+  });
+  // direction chevrons
+  const cInk=cssv('--ink')||'#111';
+  for(let k=22;k<total;k+=44){
+    const p0=P.apply(null,pointAtKm(k-1.5)), p1=P.apply(null,pointAtKm(k+1.5));
+    let ang=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]); if(!out) ang+=Math.PI;
+    const c=P.apply(null,pointAtKm(k)), s=full?5:7;
+    const pt=(dx,dy)=>(c[0]+dx*Math.cos(ang)-dy*Math.sin(ang)).toFixed(1)+','+(c[1]+dx*Math.sin(ang)+dy*Math.cos(ang)).toFixed(1);
+    html+='<polygon points="'+pt(s,0)+' '+pt(-s*0.7,-s*0.8)+' '+pt(-s*0.7,s*0.8)+'" fill="#fff" stroke="'+cInk+'" stroke-width="1"/>';
+  }
+  // markers
+  let num=0; const cAcc=cssv('--accent')||'#0b7a75';
+  const marks=[];
+  r.items.forEach(i=>{
+    num++;
+    const km=(i.kind==='start')?0:(i.km!=null?i.km:total);
+    const posKm=out?km:total-km;
+    const pk=placeFor(i,mapDir);
+    const q=P.apply(null,pointAtKm(posKm));
+    marks.push({i,num,q,pk,posKm});
+  });
+  marks.forEach(m=>{
+    const {i,num,q,pk}=m, x=q[0].toFixed(1), y=q[1].toFixed(1);
+    if(i.kind==='toll'){
+      html+='<rect x="'+(q[0]-10).toFixed(1)+'" y="'+(q[1]-10).toFixed(1)+'" width="20" height="20" rx="6" fill="'+(cssv('--muted')||'#667')+'" stroke="#fff" stroke-width="2"/>';
+    } else {
+      const fill=(i.kind==='end')?cInk:cAcc;
+      html+='<circle cx="'+x+'" cy="'+y+'" r="12" fill="'+fill+'" stroke="#fff" stroke-width="2.5"'+(i.charge?'':'')+'/>';
+    }
+    html+='<text x="'+x+'" y="'+(q[1]+4.2).toFixed(1)+'" font-size="12" font-weight="700" text-anchor="middle" fill="'+(i.kind==='end'&&dark?'#0d1419':'#fff')+'">'+num+'</text>';
+    if(i.charge) html+='<text x="'+(q[0]+10).toFixed(1)+'" y="'+(q[1]-10).toFixed(1)+'" font-size="13" text-anchor="middle">⚡</text>';
+    // label placement: beside the marker, or below it when the road runs sideways
+    const posKm=m.posKm, a1=P.apply(null,pointAtKm(posKm-3)), a2=P.apply(null,pointAtKm(posKm+3));
+    const horiz=Math.abs(a2[0]-a1[0])>Math.abs(a2[1]-a1[1])*1.2;
+    const txt=shortName[pk]+' '+fmtT(i.time)+(i.kind!=='toll'?' · '+Math.round(i.soc)+'%':'');
+    if(horiz){
+      const leftHalf=q[0]<W*0.5;
+      html+='<text class="mlbl" x="'+(leftHalf?q[0]-12:q[0]+12).toFixed(1)+'" y="'+(q[1]+30).toFixed(1)+'" text-anchor="'+(leftHalf?'start':'end')+'">'+txt+'</text>';
+    } else {
+      const left=q[0]>W*0.6, lx=left?q[0]-17:q[0]+17;
+      html+='<text class="mlbl" x="'+lx.toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="'+(left?'end':'start')+'">'+txt+'</text>';
+    }
+  });
+  html+='</svg>';
+  const holder=document.createElement('div'); holder.innerHTML=html; st.appendChild(holder.firstChild);
+  // keep attribution on top
+  st.appendChild(attr);
+  // tiles unreachable? tell the user quietly
+  if(mapTiles){ setTimeout(()=>{ if(!st.classList.contains('hastiles') && document.getElementById('mapStage')===st){ if(!st.querySelector('.offl')){ const o=document.createElement('div'); o.className='offl'; o.style.cssText='position:absolute;left:8px;bottom:6px;font-size:11px;color:var(--muted);background:var(--card);padding:2px 7px;border-radius:6px;opacity:.9'; o.textContent='Street map unavailable (no signal). Showing route only.'; st.appendChild(o); } } },3500); }
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-mdir]'); if(d){ mapDir=d.dataset.mdir; render(); return; }
+  const f=e.target.closest('[data-mfocus]'); if(f){ mapFocus=f.dataset.mfocus; render(); return; }
+  const t=e.target.closest('[data-mtiles]'); if(t){ mapTiles=!mapTiles; try{ localStorage.setItem('clarensEvPlanner.maptiles',mapTiles?'1':'0'); }catch(x){} render(); return; }
+});
+
+/* events */
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]'); if(tb){ tab=tb.dataset.tab; render(); return; }
+  const ap=e.target.closest('[data-apply]'); if(ap){ const k=ap.dataset.dir==='out'?'n3Out':'n3Ret'; S[k]=+ap.dataset.apply; save(); syncControls(); render(); return; }
+});
+document.addEventListener('change',e=>{
+  const ck=e.target.closest('[data-ck]'); if(ck){ S.check[+ck.dataset.ck]=ck.checked; save(); render(); }
+});
+$('#btnReset').onclick=()=>{ if(confirm('Reset every setting to the original plan?')){ S=JSON.parse(JSON.stringify(DEF)); save(); syncControls(); render(); document.querySelectorAll('#presets .chip').forEach(c=>c.classList.remove('on')); } };
+$('#btnPrint').onclick=()=>{ const keep=tab; ['out','ret','cost','list'].forEach(t=>{}); window.print(); };
+$('#btnCopy').onclick=async()=>{
+  const t=planText();
+  try{ await navigator.clipboard.writeText(t); $('#btnCopy').textContent='Copied'; }
+  catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); $('#btnCopy').textContent='Copied'; }
+  setTimeout(()=>$('#btnCopy').textContent='Copy plan',1500);
+};
+document.getElementById('liveBtn').onclick=()=>{ $('#mtPlan').click(); };
+$('#mtPlan').onclick=()=>{ document.body.dataset.m='plan'; $('#mtPlan').classList.add('on'); $('#mtSet').classList.remove('on'); window.scrollTo(0,0); };
+$('#mtSet').onclick=()=>{ document.body.dataset.m='settings'; $('#mtSet').classList.add('on'); $('#mtPlan').classList.remove('on'); window.scrollTo(0,0); };
+
+if(typeof document!=='undefined' && !window.__TEST__){
+  load(); buildThemes(); buildSettings(); buildPresets(); syncControls(); render();
+}
+</script>
+</body>
+</html>
